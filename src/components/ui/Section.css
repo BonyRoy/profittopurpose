@@ -1,0 +1,18 @@
+.section__inner {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.section__header {
+  max-width: 42rem;
+}
+
+.section__title {
+  font-size: clamp(2rem, 4.5vw, 3.05rem);
+  margin-bottom: var(--space-md);
+  text-wrap: balance;
+}
+
+.section__lead {
+  margin-top: 0.25rem;
+}

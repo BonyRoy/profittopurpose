@@ -1,0 +1,33 @@
+.loading {
+  min-height: 60vh;
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.loading__mark {
+  width: 42px;
+  height: 42px;
+  margin-inline: auto;
+  border-radius: 50%;
+  border: 2px solid var(--color-tan);
+  border-top-color: var(--color-forest);
+  animation: spin 0.9s linear infinite;
+}
+
+.loading__text {
+  font-size: 0.78rem;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading__mark {
+    animation: none;
+  }
+}

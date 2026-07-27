@@ -1,0 +1,129 @@
+.scroll-video--scrub {
+  position: relative;
+  height: 155vh;
+  margin-block: 0.25rem;
+}
+
+.scroll-video__sticky {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.scroll-video--scrub .scroll-video__sticky {
+  position: sticky;
+  top: calc(var(--nav-height) + 1.1rem);
+  height: calc(100svh - var(--nav-height) - 2.2rem);
+}
+
+.scroll-video--inline {
+  height: auto;
+}
+
+.scroll-video--inline .scroll-video__sticky {
+  position: relative;
+  top: auto;
+  height: auto;
+}
+
+.scroll-video__frame {
+  width: min(100%, 34rem);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: transparent;
+  box-shadow: 0 20px 44px rgba(31, 58, 36, 0.1);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition:
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-video--scrub .scroll-video__frame {
+  transition: none;
+}
+
+.scroll-video--landscape .scroll-video__frame {
+  aspect-ratio: 16 / 10;
+  max-height: min(20rem, 46vh);
+}
+
+.scroll-video--portrait .scroll-video__frame {
+  width: min(100%, 15.5rem);
+  aspect-ratio: 4 / 5;
+  max-height: min(20rem, 48vh);
+}
+
+.scroll-video--inline.scroll-video--portrait .scroll-video__frame {
+  width: min(100%, 15rem);
+  max-height: 19rem;
+  margin-inline: auto;
+}
+
+.scroll-video__media,
+.scroll-video__fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: transparent;
+}
+
+.scroll-video--fit-contain .scroll-video__frame {
+  aspect-ratio: auto;
+  max-height: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.scroll-video--fit-contain .scroll-video__media {
+  width: 100%;
+  height: auto;
+  max-height: min(22rem, 50vh);
+  object-fit: contain;
+  object-position: center;
+}
+
+.scroll-video--fit-contain.scroll-video--inline .scroll-video__frame {
+  width: min(100%, 40rem);
+  margin-inline: auto;
+}
+
+.scroll-video__fallback {
+  background:
+    linear-gradient(135deg, rgba(45, 81, 51, 0.16), rgba(178, 169, 140, 0.28));
+}
+
+@media (max-width: 640px) {
+  .scroll-video--scrub {
+    height: 135vh;
+  }
+
+  .scroll-video--landscape .scroll-video__frame {
+    max-height: min(14.5rem, 38vh);
+  }
+
+  .scroll-video--portrait .scroll-video__frame {
+    width: min(100%, 13.5rem);
+    max-height: min(17rem, 42vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-video--scrub {
+    height: auto;
+  }
+
+  .scroll-video--scrub .scroll-video__sticky {
+    position: relative;
+    top: auto;
+    height: auto;
+    padding-block: 0.5rem;
+  }
+
+  .scroll-video__frame {
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none;
+  }
+}

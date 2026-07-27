@@ -1,0 +1,11 @@
+.lazy-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lazy-video--static {
+  background:
+    linear-gradient(135deg, rgba(45, 81, 51, 0.18), rgba(178, 169, 140, 0.35)),
+    var(--color-surface);
+}
