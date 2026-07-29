@@ -12,18 +12,17 @@ function StoryVideo({ src }) {
     const video = ref.current;
     if (!video || reduceMotion) return undefined;
 
-    video.src = src;
     video.load();
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && entry.intersectionRatio > 0.2) {
+        if (entry.isIntersecting && entry.intersectionRatio > 0.15) {
           video.play().catch(() => {});
         } else {
           video.pause();
         }
       },
-      { threshold: [0, 0.2, 0.5, 1] },
+      { threshold: [0, 0.15, 0.5, 1], rootMargin: '80px 0px' },
     );
 
     observer.observe(video);
@@ -37,10 +36,13 @@ function StoryVideo({ src }) {
       muted
       playsInline
       loop
-      preload="metadata"
+      autoPlay
+      preload="auto"
       controls={false}
       aria-label="Profit to Purpose story video"
-    />
+    >
+      <source src={src} type="video/mp4" />
+    </video>
   );
 }
 

@@ -20,7 +20,6 @@ export default function ScrollVideo({
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const targetTime = useRef(0);
   const rafId = useRef(0);
-  const loaded = useRef(false);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -28,34 +27,24 @@ export default function ScrollVideo({
     const frame = frameRef.current;
     if (!section || !video || !frame) return undefined;
 
-    const ensureSrc = () => {
-      if (!loaded.current && video.dataset.src) {
-        video.src = video.dataset.src;
-        video.load();
-        loaded.current = true;
-      }
-    };
+    video.load();
 
-    if (reduceMotion) {
-      ensureSrc();
-      return undefined;
-    }
+    if (reduceMotion) return undefined;
 
     if (mode === 'inline') {
-      ensureSrc();
       const observer = new IntersectionObserver(
         ([entry]) => {
           const ratio = entry.intersectionRatio;
-          const visible = entry.isIntersecting && ratio > 0.35;
-          frame.style.transform = `scale(${visible ? 1 : 0.92})`;
-          frame.style.opacity = String(visible ? 1 : 0.7);
+          const visible = entry.isIntersecting && ratio > 0.25;
+          frame.style.transform = `scale(${visible ? 1 : 0.94})`;
+          frame.style.opacity = String(visible ? 1 : 0.75);
           if (visible) {
             video.play().catch(() => {});
           } else {
             video.pause();
           }
         },
-        { threshold: [0, 0.25, 0.35, 0.5, 0.75, 1] },
+        { threshold: [0, 0.25, 0.5, 0.75, 1], rootMargin: '60px 0px' },
       );
       observer.observe(section);
       return () => observer.disconnect();
@@ -87,8 +76,6 @@ export default function ScrollVideo({
       const scrolled = Math.min(Math.max(-rect.top, 0), total);
       const progress = scrolled / total;
 
-      if (progress > 0.01) ensureSrc();
-
       if (video.readyState >= 1 && Number.isFinite(video.duration) && video.duration > 0) {
         targetTime.current = progress * Math.max(video.duration - 0.05, 0);
       }
@@ -109,7 +96,6 @@ export default function ScrollVideo({
       });
     };
 
-    ensureSrc();
     update();
     rafId.current = requestAnimationFrame(tick);
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -137,13 +123,14 @@ export default function ScrollVideo({
             <video
               ref={videoRef}
               className="scroll-video__media"
-              data-src={src}
               muted
               playsInline
               loop={mode === 'inline'}
-              preload="metadata"
+              preload="auto"
               aria-hidden="true"
-            />
+            >
+              <source src={src} type="video/mp4" />
+            </video>
           )}
         </div>
       </div>

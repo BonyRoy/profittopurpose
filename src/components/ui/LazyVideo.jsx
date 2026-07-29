@@ -2,6 +2,11 @@ import { useEffect, useRef } from 'react';
 import { useMediaQuery } from '../../hooks/useReveal';
 import './LazyVideo.css';
 
+function tryPlay(video) {
+  const play = video.play();
+  if (play?.catch) play.catch(() => {});
+}
+
 export default function LazyVideo({ src, className = '', poster }) {
   const ref = useRef(null);
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -10,24 +15,32 @@ export default function LazyVideo({ src, className = '', poster }) {
     const video = ref.current;
     if (!video || reduceMotion) return undefined;
 
+    const onCanPlay = () => {
+      if (video.dataset.shouldPlay === '1') tryPlay(video);
+    };
+
+    video.addEventListener('canplay', onCanPlay);
+    video.load();
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          if (video.dataset.src && !video.src) {
-            video.src = video.dataset.src;
-            video.load();
-          }
-          video.play().catch(() => {});
+          video.dataset.shouldPlay = '1';
+          tryPlay(video);
         } else {
+          video.dataset.shouldPlay = '0';
           video.pause();
         }
       },
-      { threshold: 0.2 },
+      { threshold: 0.1, rootMargin: '120px 0px' },
     );
 
     observer.observe(video);
-    return () => observer.disconnect();
-  }, [reduceMotion]);
+    return () => {
+      observer.disconnect();
+      video.removeEventListener('canplay', onCanPlay);
+    };
+  }, [reduceMotion, src]);
 
   if (reduceMotion) {
     return (
@@ -39,13 +52,15 @@ export default function LazyVideo({ src, className = '', poster }) {
     <video
       ref={ref}
       className={`lazy-video ${className}`.trim()}
-      data-src={src}
       poster={poster}
       muted
       loop
       playsInline
-      preload="none"
+      autoPlay
+      preload="auto"
       aria-hidden="true"
-    />
+    >
+      <source src={src} type="video/mp4" />
+    </video>
   );
 }
