@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { useMediaQuery } from '../../hooks/useReveal';
+import {
+  bindMobilePlayback,
+  isCoarsePointer,
+  playVideo,
+  unlockVideo,
+} from '../../utils/videoPlayback';
 import './ScrollVideo.css';
 
-/**
- * Apple-inspired video moments:
- * - scrub: sticky frame, scroll progress drives currentTime + scale
- * - inline: compact size, plays while in view with entrance scale
- */
 export default function ScrollVideo({
   src,
   aspect = 'landscape',
@@ -20,6 +21,7 @@ export default function ScrollVideo({
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const targetTime = useRef(0);
   const rafId = useRef(0);
+  const wantPlay = useRef(false);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -27,27 +29,34 @@ export default function ScrollVideo({
     const frame = frameRef.current;
     if (!section || !video || !frame) return undefined;
 
+    unlockVideo(video);
+    video.src = src;
     video.load();
 
     if (reduceMotion) return undefined;
 
-    if (mode === 'inline') {
+    const mobile = isCoarsePointer();
+    // iOS struggles with scroll-scrubbing; play normally on phones.
+    const useInlinePlay = mode === 'inline' || mobile;
+
+    if (useInlinePlay) {
       const observer = new IntersectionObserver(
         ([entry]) => {
-          const ratio = entry.intersectionRatio;
-          const visible = entry.isIntersecting && ratio > 0.25;
-          frame.style.transform = `scale(${visible ? 1 : 0.94})`;
-          frame.style.opacity = String(visible ? 1 : 0.75);
-          if (visible) {
-            video.play().catch(() => {});
-          } else {
-            video.pause();
-          }
+          const visible = entry.isIntersecting && entry.intersectionRatio > 0.12;
+          wantPlay.current = visible;
+          frame.style.transform = `scale(${visible ? 1 : 0.96})`;
+          frame.style.opacity = String(visible ? 1 : 0.8);
+          if (visible) playVideo(video);
+          else video.pause();
         },
-        { threshold: [0, 0.25, 0.5, 0.75, 1], rootMargin: '60px 0px' },
+        { threshold: [0, 0.12, 0.35, 0.6, 1], rootMargin: '120px 0px' },
       );
       observer.observe(section);
-      return () => observer.disconnect();
+      const unbind = bindMobilePlayback(video, () => wantPlay.current);
+      return () => {
+        observer.disconnect();
+        unbind();
+      };
     }
 
     const onLoaded = () => {
@@ -59,11 +68,11 @@ export default function ScrollVideo({
     const tick = () => {
       if (video.readyState >= 1 && Number.isFinite(video.duration) && video.duration > 0) {
         const next = targetTime.current;
-        if (Math.abs(next - video.currentTime) > 0.03) {
+        if (Math.abs(next - video.currentTime) > 0.05) {
           try {
             video.currentTime = next;
           } catch {
-            /* ignore seek race while loading */
+            /* ignore */
           }
         }
       }
@@ -123,14 +132,17 @@ export default function ScrollVideo({
             <video
               ref={videoRef}
               className="scroll-video__media"
+              src={src}
               muted
+              defaultMuted
               playsInline
-              loop={mode === 'inline'}
+              loop
+              autoPlay
               preload="auto"
+              controls={false}
+              disablePictureInPicture
               aria-hidden="true"
-            >
-              <source src={src} type="video/mp4" />
-            </video>
+            />
           )}
         </div>
       </div>

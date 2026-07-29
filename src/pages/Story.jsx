@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useMediaQuery, useReveal } from '../hooks/useReveal';
+import { bindMobilePlayback, playVideo, unlockVideo } from '../utils/videoPlayback';
 import { ASSETS, STORY, WHY } from '../data/content';
 import './pages.css';
 import './Story.css';
@@ -7,42 +8,57 @@ import './Story.css';
 function StoryVideo({ src }) {
   const ref = useRef(null);
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const wantPlay = useRef(false);
 
   useEffect(() => {
     const video = ref.current;
     if (!video || reduceMotion) return undefined;
 
+    unlockVideo(video);
+    video.src = src;
     video.load();
+
+    const onReady = () => {
+      if (wantPlay.current) playVideo(video);
+    };
+    video.addEventListener('loadeddata', onReady);
+    video.addEventListener('canplay', onReady);
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && entry.intersectionRatio > 0.15) {
-          video.play().catch(() => {});
-        } else {
-          video.pause();
-        }
+        wantPlay.current = entry.isIntersecting;
+        if (entry.isIntersecting) playVideo(video);
+        else video.pause();
       },
-      { threshold: [0, 0.15, 0.5, 1], rootMargin: '80px 0px' },
+      { threshold: [0, 0.1, 0.4, 1], rootMargin: '120px 0px' },
     );
 
     observer.observe(video);
-    return () => observer.disconnect();
+    const unbind = bindMobilePlayback(video, () => wantPlay.current);
+
+    return () => {
+      observer.disconnect();
+      unbind();
+      video.removeEventListener('loadeddata', onReady);
+      video.removeEventListener('canplay', onReady);
+    };
   }, [src, reduceMotion]);
 
   return (
     <video
       ref={ref}
       className="story-video"
+      src={src}
       muted
+      defaultMuted
       playsInline
       loop
       autoPlay
       preload="auto"
       controls={false}
+      disablePictureInPicture
       aria-label="Profit to Purpose story video"
-    >
-      <source src={src} type="video/mp4" />
-    </video>
+    />
   );
 }
 

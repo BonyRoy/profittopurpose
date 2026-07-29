@@ -10,19 +10,24 @@
 .hero__media {
   position: absolute;
   inset: 0;
+  animation: heroDrift 20s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
 .hero__video {
-  transform: scale(1.05);
-  filter: saturate(0.9) brightness(0.68) contrast(1.05);
-  animation: heroDrift 20s ease-in-out infinite alternate;
+  /* Avoid CSS filters on the <video> — they break playback on iOS Safari. */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none;
+  filter: none;
 }
 
 .hero__veil {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(16, 30, 20, 0.2) 0%, rgba(16, 30, 20, 0.45) 38%, rgba(16, 30, 20, 0.9) 100%),
+    linear-gradient(180deg, rgba(16, 30, 20, 0.35) 0%, rgba(16, 30, 20, 0.55) 38%, rgba(16, 30, 20, 0.92) 100%),
     radial-gradient(ellipse at 18% 18%, rgba(178, 169, 140, 0.28), transparent 48%),
     radial-gradient(ellipse at 85% 70%, rgba(45, 81, 51, 0.25), transparent 40%);
 }
@@ -163,7 +168,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__video,
+  .hero__media,
   .hero__mark,
   .hero__brand,
   .hero__line,
