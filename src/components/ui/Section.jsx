@@ -9,14 +9,15 @@ export default function Section({
   children,
   className = '',
   tight = false,
+  reveal = true,
 }) {
   const { ref, className: revealClass } = useReveal();
 
   return (
     <section
       id={id}
-      ref={ref}
-      className={`section ${tight ? 'section--tight' : ''} ${revealClass} ${className}`.trim()}
+      ref={reveal ? ref : undefined}
+      className={`section ${tight ? 'section--tight' : ''} ${reveal ? revealClass : ''} ${className}`.trim()}
     >
       <div className="container section__inner">
         {(eyebrow || title || lead) && (

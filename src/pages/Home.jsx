@@ -16,6 +16,7 @@ export default function Home() {
         eyebrow="The movement"
         title="More than a business"
         lead={STORY.belief[0]}
+        reveal={false}
       >
         <div className="split">
           <div className="split__copy prose">

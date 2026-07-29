@@ -195,18 +195,11 @@ p {
 
 .reveal {
   opacity: 0;
-  transform: translateY(32px);
-  filter: blur(4px);
-  transition:
-    opacity 800ms var(--ease-out),
-    transform 800ms var(--ease-out),
-    filter 800ms var(--ease-out);
+  transition: opacity 800ms var(--ease-out);
 }
 
 .reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -216,8 +209,6 @@ p {
 
   .reveal {
     opacity: 1;
-    transform: none;
-    filter: none;
     transition: none;
   }
 

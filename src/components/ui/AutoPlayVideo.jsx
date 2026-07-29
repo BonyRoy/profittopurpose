@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useMediaQuery } from '../../hooks/useReveal';
-import { bindMobilePlayback, playVideo, unlockVideo } from '../../utils/videoPlayback';
+import { playVideo, unlockVideo } from '../../utils/videoPlayback';
 
 /**
- * Mobile-safe looping video — mirrors the working Story page player.
- * Do not put CSS transform/filter/animation on ancestors of this element on iOS.
+ * iPhone-safe muted autoplay via useEffect (no tap).
+ * Keep ancestors free of CSS filter/transform.
  */
 export default function AutoPlayVideo({
   src,
@@ -15,48 +15,53 @@ export default function AutoPlayVideo({
 }) {
   const ref = useRef(null);
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const wantPlay = useRef(false);
+
+  const setVideoRef = (node) => {
+    ref.current = node;
+    if (node) unlockVideo(node);
+  };
 
   useEffect(() => {
     const video = ref.current;
     if (!video || reduceMotion) return undefined;
 
     unlockVideo(video);
-    if (video.getAttribute('src') !== src) {
-      video.src = src;
-    }
+    video.src = src;
     video.load();
 
-    const onReady = () => {
-      if (wantPlay.current) playVideo(video);
+    const start = () => {
+      unlockVideo(video);
+      return playVideo(video);
     };
 
-    video.addEventListener('loadeddata', onReady);
-    video.addEventListener('canplay', onReady);
-    video.addEventListener('canplaythrough', onReady);
+    // Immediate + event-driven attempts (iOS often needs canplay timing).
+    start();
+    video.addEventListener('loadedmetadata', start);
+    video.addEventListener('loadeddata', start);
+    video.addEventListener('canplay', start);
+    video.addEventListener('canplaythrough', start);
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        wantPlay.current = entry.isIntersecting;
-        if (entry.isIntersecting) playVideo(video);
-        else video.pause();
-      },
-      { threshold: 0.01, rootMargin: '200px 0px' },
+    // Short retry window without any user gesture.
+    const timers = [50, 150, 400, 800, 1600, 3000].map((ms) =>
+      window.setTimeout(() => {
+        if (video.paused) start();
+      }, ms),
     );
 
-    observer.observe(video);
-    const unbind = bindMobilePlayback(video, () => wantPlay.current);
-
-    // Kick immediately when already on-screen (hero).
-    wantPlay.current = true;
-    playVideo(video);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && video.paused) start();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('pageshow', onVisible);
 
     return () => {
-      observer.disconnect();
-      unbind();
-      video.removeEventListener('loadeddata', onReady);
-      video.removeEventListener('canplay', onReady);
-      video.removeEventListener('canplaythrough', onReady);
+      timers.forEach(clearTimeout);
+      video.removeEventListener('loadedmetadata', start);
+      video.removeEventListener('loadeddata', start);
+      video.removeEventListener('canplay', start);
+      video.removeEventListener('canplaythrough', start);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('pageshow', onVisible);
     };
   }, [src, reduceMotion]);
 
@@ -66,17 +71,18 @@ export default function AutoPlayVideo({
 
   return (
     <video
-      ref={ref}
+      ref={setVideoRef}
       className={className}
       src={src}
       poster={poster}
       muted
-      playsInline
-      loop
       autoPlay
+      loop
+      playsInline
       preload="auto"
       controls={false}
       disablePictureInPicture
+      disableRemotePlayback
       aria-label={ariaLabel}
       aria-hidden={ariaHidden}
     />
