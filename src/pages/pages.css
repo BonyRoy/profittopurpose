@@ -32,8 +32,38 @@
   min-width: 0;
 }
 
-.split__media .scroll-video {
+.home-video {
+  width: min(100%, 15rem);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.home-video__player {
+  display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 864;
+  object-fit: contain;
+  background: transparent;
+  transform: none !important;
+  filter: none !important;
+}
+
+.model-video {
+  max-width: 18rem;
+  margin-inline: auto;
+}
+
+.model-video__player {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 864;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  background: transparent;
+  transform: none !important;
+  filter: none !important;
 }
 
 .prose {

@@ -3,7 +3,7 @@ import ImpactCycle from '../components/sections/ImpactCycle';
 import ProductSpotlight from '../components/sections/ProductSpotlight';
 import Section from '../components/ui/Section';
 import Button from '../components/ui/Button';
-import ScrollVideo from '../components/ui/ScrollVideo';
+import AutoPlayVideo from '../components/ui/AutoPlayVideo';
 import { ASSETS, MODEL, STORY, WHY } from '../data/content';
 import './pages.css';
 
@@ -31,7 +31,9 @@ export default function Home() {
             </Button>
           </div>
           <aside className="split__media" aria-hidden="true">
-            <ScrollVideo src={ASSETS.videos.purpose} aspect="portrait" mode="inline" />
+            <div className="home-video">
+              <AutoPlayVideo src={ASSETS.videos.purpose} className="home-video__player" />
+            </div>
           </aside>
         </div>
       </Section>

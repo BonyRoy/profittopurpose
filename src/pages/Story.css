@@ -65,6 +65,8 @@
   object-position: center;
   border-radius: var(--radius-md);
   background: transparent;
+  transform: none !important;
+  filter: none !important;
 }
 
 .story-block h2 {

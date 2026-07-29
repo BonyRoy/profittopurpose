@@ -1,66 +1,8 @@
-import { useEffect, useRef } from 'react';
-import { useMediaQuery, useReveal } from '../hooks/useReveal';
-import { bindMobilePlayback, playVideo, unlockVideo } from '../utils/videoPlayback';
+import { useReveal } from '../hooks/useReveal';
+import AutoPlayVideo from '../components/ui/AutoPlayVideo';
 import { ASSETS, STORY, WHY } from '../data/content';
 import './pages.css';
 import './Story.css';
-
-function StoryVideo({ src }) {
-  const ref = useRef(null);
-  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const wantPlay = useRef(false);
-
-  useEffect(() => {
-    const video = ref.current;
-    if (!video || reduceMotion) return undefined;
-
-    unlockVideo(video);
-    video.src = src;
-    video.load();
-
-    const onReady = () => {
-      if (wantPlay.current) playVideo(video);
-    };
-    video.addEventListener('loadeddata', onReady);
-    video.addEventListener('canplay', onReady);
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        wantPlay.current = entry.isIntersecting;
-        if (entry.isIntersecting) playVideo(video);
-        else video.pause();
-      },
-      { threshold: [0, 0.1, 0.4, 1], rootMargin: '120px 0px' },
-    );
-
-    observer.observe(video);
-    const unbind = bindMobilePlayback(video, () => wantPlay.current);
-
-    return () => {
-      observer.disconnect();
-      unbind();
-      video.removeEventListener('loadeddata', onReady);
-      video.removeEventListener('canplay', onReady);
-    };
-  }, [src, reduceMotion]);
-
-  return (
-    <video
-      ref={ref}
-      className="story-video"
-      src={src}
-      muted
-      defaultMuted
-      playsInline
-      loop
-      autoPlay
-      preload="auto"
-      controls={false}
-      disablePictureInPicture
-      aria-label="Profit to Purpose story video"
-    />
-  );
-}
 
 function StoryBlock({ eyebrow, title, children, className = '' }) {
   const { ref, className: revealClass } = useReveal();
@@ -93,7 +35,12 @@ export default function Story() {
           </div>
 
           <aside className="story-page__media">
-            <StoryVideo src={ASSETS.videos.product} />
+            <AutoPlayVideo
+              src={ASSETS.videos.product}
+              className="story-video"
+              aria-label="Profit to Purpose story video"
+              aria-hidden={false}
+            />
           </aside>
         </div>
 

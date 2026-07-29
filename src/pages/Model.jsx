@@ -1,6 +1,6 @@
 import { CheckCircle, Coins01, Target04 } from '@untitledui/icons';
 import Section from '../components/ui/Section';
-import ScrollVideo from '../components/ui/ScrollVideo';
+import AutoPlayVideo from '../components/ui/AutoPlayVideo';
 import { ASSETS, MODEL } from '../data/content';
 import './pages.css';
 
@@ -42,8 +42,8 @@ export default function Model() {
         </ol>
       </Section>
 
-      <div className="container">
-        <ScrollVideo src={ASSETS.videos.impact} aspect="landscape" />
+      <div className="container model-video">
+        <AutoPlayVideo src={ASSETS.videos.impact} className="model-video__player" />
       </div>
 
       <Section eyebrow="The cycle" title="Quality becomes impact">

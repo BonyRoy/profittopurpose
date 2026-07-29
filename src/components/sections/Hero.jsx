@@ -1,5 +1,5 @@
 import Button from '../ui/Button';
-import LazyVideo from '../ui/LazyVideo';
+import AutoPlayVideo from '../ui/AutoPlayVideo';
 import { ASSETS } from '../../data/content';
 import { ArrowNarrowRight } from '@untitledui/icons';
 import './Hero.css';
@@ -8,7 +8,9 @@ export default function Hero() {
   return (
     <section className="hero" aria-label="Profit To Purpose">
       <div className="hero__media" aria-hidden="true">
-        <LazyVideo src={ASSETS.videos.hero} className="hero__video" />
+        <div className="hero__video-wrap">
+          <AutoPlayVideo src={ASSETS.videos.hero} className="hero__video" />
+        </div>
         <div className="hero__veil" />
       </div>
 
